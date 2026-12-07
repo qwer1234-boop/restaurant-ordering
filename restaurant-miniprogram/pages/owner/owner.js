@@ -164,6 +164,10 @@ Page({
     wx.navigateTo({ url: '/pages/owner-stats/owner-stats' });
   },
 
+  onOpenPassword() {
+    wx.navigateTo({ url: '/pages/owner-password/owner-password' });
+  },
+
   onPullDownRefresh() {
     this.loadAll().then(
       () => wx.stopPullDownRefresh(),

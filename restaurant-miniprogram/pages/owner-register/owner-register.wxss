@@ -1,0 +1,6 @@
+@import "../owner-login/owner-login.wxss";
+
+/* 注册页第三个输入框也留出间距 */
+.pwd-input + .pwd-input {
+  margin-top: 20rpx;
+}

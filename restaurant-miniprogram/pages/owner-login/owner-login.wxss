@@ -38,16 +38,24 @@
   color: #86909c;
 }
 
+.user-input,
 .pwd-input {
-  margin-top: 48rpx;
   width: 100%;
   height: 88rpx;
   background: #f7f8fa;
   border-radius: 16rpx;
   padding: 0 28rpx;
   font-size: 30rpx;
-  letter-spacing: 6rpx;
   box-sizing: border-box;
+}
+
+.user-input {
+  margin-top: 48rpx;
+}
+
+.pwd-input {
+  margin-top: 20rpx;
+  letter-spacing: 6rpx;
 }
 
 .pwd-placeholder {
@@ -79,6 +87,13 @@
 
 .btn-login.disabled {
   opacity: 0.55;
+}
+
+.register-link {
+  margin-top: 24rpx;
+  font-size: 28rpx;
+  color: #ff6b35;
+  padding: 8rpx 20rpx;
 }
 
 .btn-cancel {

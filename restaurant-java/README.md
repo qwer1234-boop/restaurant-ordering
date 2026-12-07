@@ -38,7 +38,7 @@ database: restaurant
 ```bash
 cd restaurant-java
 
-# 建库建表（含 5 张表 + 1 个视图）
+# 建库建表（含 6 张表 + 1 个视图）
 mysql -u root -p123456 -h 127.0.0.1 -P 3307 < sql/schema.sql
 
 # 写入初始数据（4 分类 / 13 菜品 / 8 餐桌）
@@ -82,7 +82,9 @@ java -jar target/restaurant-java-1.0.0.jar
 | GET | `/api/stats/summary` | 经营概况（含待处理订单数） |
 | GET | `/api/stats/top?limit=5` | 菜品销量排行（聚合查询） |
 | GET | `/api/stats/category` | 分类营业额占比（多表联查） |
-| POST | `/api/owner/login` | 老板登录（默认密码 8888） |
+| POST | `/api/owner/login` | 老板登录（默认 admin / 8888） |
+| POST | `/api/owner/register` | 老板注册（公开接口） |
+| PUT | `/api/owner/password` | 修改密码（需令牌，校验旧密码） |
 | GET | `/api/owner/orders?status=待处理` | 老板订单列表（需令牌） |
 | PUT | `/api/owner/orders/{orderNo}/status` | 接单 / 出餐 / 取消（需令牌） |
 | GET | `/api/owner/dishes` | 全部菜品，含停售（需令牌） |
@@ -92,7 +94,7 @@ java -jar target/restaurant-java-1.0.0.jar
 | GET | `/api/owner/stats` | 老板经营统计（需令牌） |
 
 > 老板端登录成功返回 `token` 和 `expiresIn`，后续请求带请求头 `X-Owner-Token: <token>`。
-> 密码配置在 `application.yml` 的 `app.owner.password`，可用环境变量 `OWNER_PASSWORD` 覆盖。
+> 首次启动且 `owner_account` 表为空时，会自动创建 `admin` 账号，密码来自 `app.owner.password`（默认 8888），数据库只保存 BCrypt 哈希。
 
 ### 下单请求示例
 
@@ -108,8 +110,9 @@ curl -X POST http://localhost:8080/api/orders \
 restaurant-java/
 ├── pom.xml
 ├── sql/
-│   ├── schema.sql                  MySQL 建表脚本（5 表 + 1 视图 + 索引 + 外键）
-│   └── seed.sql                    MySQL 初始数据
+│   ├── schema.sql                  MySQL 建表脚本（6 表 + 1 视图 + 索引 + 外键）
+│   ├── seed.sql                    MySQL 初始数据
+│   └── migration-owner-account.sql 已有库升级老板账号表
 ├── src/main/java/com/restaurant/
 │   ├── RestaurantApplication.java  启动类
 │   ├── common/                     Result 统一响应、BizException、全局异常处理
@@ -117,11 +120,11 @@ restaurant-java/
 │   ├── controller/                 接口层：Menu / Order / Stats / Health / Owner
 │   ├── service/                    业务层：Menu / Order / Stats / Table / OwnerAuth
 │   ├── mapper/                     数据访问接口（MyBatis）
-│   ├── entity/                     实体类：Category / Dish / DiningTable / Order / OrderItem
+│   ├── entity/                     实体类：Category / Dish / DiningTable / Order / OrderItem / OwnerAccount
 │   └── dto/                        请求参数对象（含校验注解）
 └── src/main/resources/
     ├── application.yml             数据源、MyBatis、端口、老板端密码配置
-    └── mapper/*.xml                SQL 映射文件（4 个）
+    └── mapper/*.xml                SQL 映射文件（5 个）
 ```
 
 ## 六、技术要点（可用于答辩/报告）

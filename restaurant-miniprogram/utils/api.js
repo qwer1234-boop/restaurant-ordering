@@ -76,7 +76,10 @@ module.exports = {
   getCategoryStats: () => request('/stats/category'),
 
   // 老板端
-  ownerLogin: (password) => request('/owner/login', 'POST', { password }),
+  ownerLogin: (username, password) => request('/owner/login', 'POST', { username, password }),
+  ownerRegister: (username, password) => request('/owner/register', 'POST', { username, password }),
+  ownerChangePassword: (oldPassword, newPassword) =>
+    ownerRequest('/owner/password', 'PUT', { oldPassword, newPassword }),
   ownerGetOrders: (limit = 100, status = '') => {
     const query = status ? `&status=${encodeURIComponent(status)}` : '';
     return ownerRequest(`/owner/orders?limit=${limit}${query}`);

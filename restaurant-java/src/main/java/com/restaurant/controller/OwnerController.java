@@ -3,7 +3,9 @@ package com.restaurant.controller;
 import com.restaurant.common.BizException;
 import com.restaurant.common.Result;
 import com.restaurant.dto.DishSaveDTO;
+import com.restaurant.dto.OwnerChangePasswordDTO;
 import com.restaurant.dto.OwnerLoginDTO;
+import com.restaurant.dto.OwnerRegisterDTO;
 import com.restaurant.entity.Dish;
 import com.restaurant.entity.Order;
 import com.restaurant.service.MenuService;
@@ -17,6 +19,7 @@ import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.PutMapping;
 import org.springframework.web.bind.annotation.RequestBody;
+import org.springframework.web.bind.annotation.RequestHeader;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.RestController;
@@ -29,12 +32,14 @@ import java.util.Map;
  * 老板端接口。
  *
  * 统一约定：
- * 1. 除 /login 外，所有接口都要求请求头 X-Owner-Token；
+ * 1. 除 /login、/register 外，所有接口都要求请求头 X-Owner-Token；
  * 2. 返回值统一包成 Result，前端只看 code / message / data；
  * 3. Controller 只负责收参数和调 Service，业务规则放在 Service 里。
  *
  * 接口清单：
  *   POST /api/owner/login                    登录，返回 X-Owner-Token
+ *   POST /api/owner/register                 老板注册
+ *   PUT  /api/owner/password                 修改密码（需 token）
  *   GET  /api/owner/orders                   全部订单（可按状态筛选）
  *   PUT  /api/owner/orders/{orderNo}/status  接单 / 出餐 / 取消
  *   GET  /api/owner/dishes                   全部菜品（含停售）
@@ -54,12 +59,33 @@ public class OwnerController {
     private final StatsService statsService;
 
     /**
-     * 老板登录：校验密码，成功后签发一个 8 小时有效的内存 token。
+     * 老板登录：用户名 + 密码，成功后签发一个 8 小时有效的内存 token。
      * 前端拿到 token 后，后续请求放进 X-Owner-Token 请求头。
      */
     @PostMapping("/login")
     public Result<Map<String, Object>> login(@RequestBody @Valid OwnerLoginDTO dto) {
-        return Result.ok(ownerAuthService.login(dto.getPassword()), "登录成功");
+        return Result.ok(ownerAuthService.login(dto.getUsername(), dto.getPassword()), "登录成功");
+    }
+
+    /**
+     * 老板注册：公开接口，不需要 token。
+     * 用户名唯一，密码由 Service 做 BCrypt 哈希后入库。
+     */
+    @PostMapping("/register")
+    public Result<Void> register(@RequestBody @Valid OwnerRegisterDTO dto) {
+        ownerAuthService.register(dto.getUsername(), dto.getPassword());
+        return Result.ok(null, "注册成功，请登录");
+    }
+
+    /**
+     * 修改密码：需要登录 token，并校验旧密码。
+     * 修改成功后前端会清掉本地 token，要求重新登录。
+     */
+    @PutMapping("/password")
+    public Result<Void> changePassword(@RequestHeader("X-Owner-Token") String token,
+                                       @RequestBody @Valid OwnerChangePasswordDTO dto) {
+        ownerAuthService.changePassword(token, dto.getOldPassword(), dto.getNewPassword());
+        return Result.ok(null, "密码修改成功，请重新登录");
     }
 
     /**

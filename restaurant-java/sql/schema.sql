@@ -16,6 +16,7 @@ DROP TABLE IF EXISTS orders;
 DROP TABLE IF EXISTS dish;
 DROP TABLE IF EXISTS dining_table;
 DROP TABLE IF EXISTS category;
+DROP TABLE IF EXISTS owner_account;
 
 -- ------------------------------------------------------------
 -- 1. 菜品分类表 category
@@ -59,6 +60,20 @@ CREATE TABLE dining_table (
   PRIMARY KEY (id),
   UNIQUE KEY uk_table_no (table_no)
 ) ENGINE = InnoDB DEFAULT CHARSET = utf8mb4 COMMENT = '餐桌表';
+
+-- ------------------------------------------------------------
+-- 3.5 老板账号表 owner_account
+--     密码只保存 BCrypt 哈希，不保存明文
+-- ------------------------------------------------------------
+CREATE TABLE owner_account (
+  id            INT UNSIGNED NOT NULL AUTO_INCREMENT COMMENT '账号ID',
+  username      VARCHAR(32)  NOT NULL                COMMENT '登录用户名',
+  password_hash VARCHAR(100) NOT NULL                COMMENT 'BCrypt 密码哈希',
+  created_at    DATETIME     NOT NULL DEFAULT CURRENT_TIMESTAMP COMMENT '创建时间',
+  updated_at    DATETIME     NOT NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP COMMENT '更新时间',
+  PRIMARY KEY (id),
+  UNIQUE KEY uk_owner_username (username)
+) ENGINE = InnoDB DEFAULT CHARSET = utf8mb4 COMMENT = '老板账号表';
 
 -- ------------------------------------------------------------
 -- 4. 订单主表 orders

@@ -1,0 +1,47 @@
+<view class="login-page">
+  <view class="login-card">
+    <view class="login-icon">📝</view>
+    <view class="login-title">注册老板账号</view>
+    <view class="login-sub">用户名 3-32 位，密码至少 6 位</view>
+
+    <input
+      class="user-input"
+      type="text"
+      maxlength="32"
+      placeholder="用户名"
+      placeholder-class="pwd-placeholder"
+      value="{{username}}"
+      disabled="{{loading}}"
+      bindinput="onUsernameInput"
+    />
+
+    <input
+      class="pwd-input"
+      password
+      maxlength="32"
+      placeholder="密码"
+      placeholder-class="pwd-placeholder"
+      value="{{password}}"
+      disabled="{{loading}}"
+      bindinput="onPasswordInput"
+    />
+
+    <input
+      class="pwd-input"
+      password
+      maxlength="32"
+      placeholder="确认密码"
+      placeholder-class="pwd-placeholder"
+      value="{{confirmPassword}}"
+      disabled="{{loading}}"
+      bindinput="onConfirmInput"
+    />
+
+    <view class="error-tip" wx:if="{{error}}">{{error}}</view>
+
+    <view class="btn-login {{loading ? 'disabled' : ''}}" bindtap="onRegister">
+      {{loading ? '注册中...' : '注册'}}
+    </view>
+    <view class="btn-cancel" bindtap="onCancel">返回登录</view>
+  </view>
+</view>

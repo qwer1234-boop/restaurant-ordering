@@ -12,13 +12,15 @@ DELETE FROM orders;
 DELETE FROM dish;
 DELETE FROM dining_table;
 DELETE FROM category;
+DELETE FROM owner_account;
 
 -- 重置自增序列
-ALTER TABLE category     AUTO_INCREMENT = 1;
-ALTER TABLE dish         AUTO_INCREMENT = 1;
-ALTER TABLE orders       AUTO_INCREMENT = 1;
-ALTER TABLE order_item   AUTO_INCREMENT = 1;
-ALTER TABLE dining_table AUTO_INCREMENT = 1;
+ALTER TABLE category      AUTO_INCREMENT = 1;
+ALTER TABLE dish          AUTO_INCREMENT = 1;
+ALTER TABLE orders        AUTO_INCREMENT = 1;
+ALTER TABLE order_item    AUTO_INCREMENT = 1;
+ALTER TABLE dining_table  AUTO_INCREMENT = 1;
+ALTER TABLE owner_account AUTO_INCREMENT = 1;
 
 -- ------------------------------------------------------------
 -- 菜品分类

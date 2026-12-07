@@ -2,13 +2,23 @@
   <view class="login-card {{shaking ? 'shake' : ''}}">
     <view class="login-icon">👨‍🍳</view>
     <view class="login-title">老板模式</view>
-    <view class="login-sub">请输入老板密码进入订单看板</view>
+    <view class="login-sub">请输入老板账号进入订单看板</view>
+
+    <input
+      class="user-input"
+      type="text"
+      maxlength="32"
+      placeholder="请输入用户名"
+      placeholder-class="pwd-placeholder"
+      value="{{username}}"
+      disabled="{{loading}}"
+      bindinput="onUsernameInput"
+    />
 
     <input
       class="pwd-input"
-      type="number"
       password
-      maxlength="8"
+      maxlength="32"
       placeholder="请输入密码"
       placeholder-class="pwd-placeholder"
       value="{{pwd}}"
@@ -22,8 +32,9 @@
     <view class="btn-login {{loading ? 'disabled' : ''}}" bindtap="onLogin">
       {{loading ? '登录中...' : '进入看板'}}
     </view>
+    <view class="register-link" bindtap="onRegister">没有账号？注册老板账号</view>
     <view class="btn-cancel" bindtap="onCancel">返回</view>
   </view>
 
-  <view class="login-hint">演示密码：8888（可在后端 application.yml 修改）</view>
+  <view class="login-hint">默认管理员：admin / 8888</view>
 </view>

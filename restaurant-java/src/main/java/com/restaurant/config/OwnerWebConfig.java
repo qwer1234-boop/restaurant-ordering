@@ -18,6 +18,6 @@ public class OwnerWebConfig implements WebMvcConfigurer {
     public void addInterceptors(InterceptorRegistry registry) {
         registry.addInterceptor(ownerAuthInterceptor)
                 .addPathPatterns("/api/owner/**")
-                .excludePathPatterns("/api/owner/login");
+                .excludePathPatterns("/api/owner/login", "/api/owner/register");
     }
 }

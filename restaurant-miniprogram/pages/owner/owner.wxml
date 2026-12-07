@@ -29,6 +29,11 @@
       <view class="quick-text">经营统计</view>
       <view class="quick-sub">营业额 / 热销 / 分类</view>
     </view>
+    <view class="quick-card" bindtap="onOpenPassword">
+      <view class="quick-icon">🔐</view>
+      <view class="quick-text">账号安全</view>
+      <view class="quick-sub">修改老板密码</view>
+    </view>
   </view>
 
   <!-- 热销榜 -->

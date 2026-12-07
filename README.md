@@ -64,24 +64,40 @@ mvn spring-boot:run            # 或 java -jar target/restaurant-java-1.0.0.jar
 
 ## 三·六、老板端
 
-点餐页右上角「老板入口」进入，默认演示密码 **8888**（在 `restaurant-java/src/main/resources/application.yml` 的 `app.owner.password` 修改，也可用环境变量 `OWNER_PASSWORD` 覆盖）。
+点餐页右上角「老板入口」进入。默认管理员：
+
+```text
+用户名：admin
+密码：8888
+```
+
+密码可在 `restaurant-java/src/main/resources/application.yml` 的 `app.owner.password` 修改，也可用环境变量 `OWNER_PASSWORD` 覆盖。首次启动且 `owner_account` 表为空时，后端会自动创建 `admin` 账号（数据库只保存 BCrypt 哈希）。
 
 | 功能 | 说明 |
 | --- | --- |
-| 登录 | `POST /api/owner/login` 校验密码，返回 8 小时有效的令牌 |
+| 登录 | `POST /api/owner/login` 校验用户名/密码，返回 8 小时有效的令牌 |
+| 注册 | `POST /api/owner/register` 创建老板账号，用户名唯一，密码至少 6 位 |
+| 修改密码 | `PUT /api/owner/password` 校验旧密码并更新哈希，需要 token |
 | 订单看板 | 按状态筛选；接单（待处理 → 制作中）、出餐（制作中 → 已完成）、取消订单 |
 | 菜品管理 | 新增/编辑菜品、修改价格与库存、上架/停售；停售菜品不会出现在顾客菜单 |
 | 经营统计 | 今日订单/营业额、待处理订单、累计营业额、热销榜、分类营业额占比 |
 
-老板端接口统一位于 `/api/owner/**`，除登录外都需要请求头 `X-Owner-Token`。取消订单会由后端事务自动回退菜品库存与销量；订单状态只允许正向流转。
+老板端接口统一位于 `/api/owner/**`，除登录和注册外都需要请求头 `X-Owner-Token`。取消订单会由后端事务自动回退菜品库存与销量；订单状态只允许正向流转。
 
-## 四、数据库（5 张表 + 1 个视图）
+已有数据库升级老板账号表：
+
+```cmd
+mysql ... restaurant < restaurant-java\sql\migration-owner-account.sql
+```
+
+## 四、数据库（6 张表 + 1 个视图）
 
 | 表名 | 中文名 | 说明 |
 | ---- | ------ | ---- |
 | `category` | 菜品分类表 | 热菜 / 凉菜 / 主食 / 饮品 |
 | `dish` | 菜品表 | 价格 DECIMAL(10,2)、销量、库存、上架状态 |
 | `dining_table` | 餐桌表 | 桌号、座位数、占用状态 |
+| `owner_account` | 老板账号表 | 用户名、BCrypt 密码哈希，用于登录/注册/改密 |
 | `orders` | 订单主表 | 订单号、总额、备注、状态、下单时间 |
 | `order_item` | 订单明细表 | 菜品名称/单价**快照**、数量、小计 |
 | `v_order_detail` | 订单详情视图 | 主表与明细关联，便于报表查询 |
